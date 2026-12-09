@@ -2,7 +2,44 @@
 
 This directory contains the original-model replication work. The `replication` branch starts from `main` at commit `22199f804566cacd346e7289334bd7f211a3e1e4`. The project still uses manageable original-dataset subsets, as agreed following the TA meeting. See `../docs/PROJECT_PLAN.md` for the full project scope.
 
-Current results: Tiger and TypeGen completed on the same 100 individual type targets; TypeT5 completed on 100 whole functions containing 217 labeled types. All use original evaluator methods with audit findings retained. See `RESULTS.md` for the combined six-metric table, same-target reference comparisons and limitations. See `OTHER_MODELS.md` for TypeGen/TypeT5 setup and repeat-run instructions. The researchers' algorithm/evaluator files were not edited, and no changes have been committed or pushed.
+Current results: Tiger and TypeGen completed on the same 100 individual type targets; TypeT5 completed on 100 whole functions containing 217 labeled types. All use original evaluator methods with audit findings retained. See `RESULTS.md` for the combined six-metric table, same-target reference comparisons and limitations. See `OTHER_MODELS.md` for TypeGen/TypeT5 setup and repeat-run instructions. The researchers' algorithm/evaluator files were not edited.
+
+## Verify the exact reported tables
+
+This route evaluates our **recorded outputs**, not a fresh experiment. It proves that the supplied prediction states reproduce our reported CSV table values under the original evaluator. It does not prove that the predictions are scientifically correct, resolve the audit findings, or establish exact agreement with the paper. The snapshots deliberately retain the original saved prediction strings and correctness flags, including the documented inconsistencies.
+
+Use the submitted `replication` branch/commit. The small portable snapshots are in `recorded_outputs/*.json.gz`, with `checksums.csv`. They contain the complete before/after candidate states needed for the six metrics, recorded references, frozen target IDs, expected CSV entries, audit findings and hashes of their source run files. They are plain JSON compressed with gzip; verification does not unpickle files, train models, generate predictions, run Pyright on projects or run TypeCare refinement. The real original type normalizer is used; there is no approximate parser.
+
+From a **fresh clone**, with Docker available in Linux-container mode, build the environment before downloading any benchmark archives. Image construction needs internet and disk space for the authors' base environment. If the base image already exists, only rebuild the second image to pick up the pinned tokenizer-cache setup:
+
+```powershell
+git clone --branch replication https://github.com/nishiladina/TypeCare.git
+cd TypeCare
+docker build --platform=linux/amd64 -t typecare .
+docker build -f replication/Dockerfile -t typecare-replication replication
+$repoPath = (Get-Location).Path
+docker run --rm --network none -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 --mount "type=bind,source=$repoPath,target=/home/TypeCare,readonly" --workdir /home/TypeCare typecare-replication python -B replication/recorded_results.py verify
+```
+
+For an existing clone, start at the appropriate build step. On a Linux shell, use `source="$(pwd)"` for the bind-mount source instead of the PowerShell `$repoPath` variable. The verification container needs no persistent data volume or GPU. Its checkout is mounted read-only and networking is disabled. A successful command exits with code zero and prints:
+
+```text
+PASS Tiger: 100 records, 100 labeled types; exact table match
+PASS TypeGen: 100 records, 100 labeled types; exact table match
+PASS TypeT5: 100 records, 217 labeled types; exact table match
+...
+All three saved-output tables reproduced exactly. No experiment was rerun.
+```
+
+The command prints the complete table as CSV between the PASS messages and final line, including relative improvements. It checks archive checksums, record/type counts, selection-manifest content and target ordering, original evaluator/normalizer source content, and exact equality with every recorded table entry. Source checks tolerate only Git's LF/CRLF line-ending differences. Unexpected differences cause a nonzero exit instead of silently accepting approximate matches.
+
+The added Docker layer caches only the small CodeT5 tokenizer resources required when the unmodified TypeT5 parser imports. Their pinned revision is `02cd2d31bb7c6d0e4d91156167b2de044989c733`; no model weights are downloaded by that added layer. The evaluator/normalizer source remains unchanged.
+
+## Rerun the computational experiment
+
+This is separate from exact-table verification. Follow `DOCKER_STORAGE.md` and `OTHER_MODELS.md` to obtain the pinned source archives, baseline candidate files and similarity weights, prepare Linux storage, validate inputs and run under a new ID. Keep the frozen selections unchanged. Original reference datasets and large local diagnostics are not included in the small snapshot package.
+
+The recorded processing times were approximately 22 minutes for Tiger, 9 for TypeGen and 31 for TypeT5, excluding setup/source copying; another machine can take a different amount of time. A fresh run's accuracy may also differ. Preserve new outputs and compare them with the recorded results, disclosing differences rather than overwriting the frozen snapshots or claiming exact paper-number reproduction.
 
 ## First pilot selection
 

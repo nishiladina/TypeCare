@@ -2,6 +2,18 @@
 
 This repository provides the replication package for the ICSE 2026 paper: **"TypeCare: Boosting Python Type Inference Models via Context-Aware Re-Ranking and Augmentation"**([pre-print](https://prl.korea.ac.kr/papers/icse26typecare.pdf))
 
+## CS520 team reproduction: start here
+
+Our course-project branch adds fixed-subset replication experiments while preserving the researchers' algorithm and evaluator source files. The original artifact documentation continues below.
+
+- **Results:** [our combined six-metric table, sample sizes and limitations](replication/RESULTS.md).
+- **Verify the exact reported tables:** [saved-output verification instructions](replication/README.md#verify-the-exact-reported-tables). The repository includes small frozen prediction-state snapshots; the original evaluator recalculates and checks every table entry. No benchmark datasets, similarity-model weights, GPU or experiment rerun are needed for this verification after the Docker image is built.
+- **Rerun the experiments:** [Docker/data setup and Tiger instructions](replication/DOCKER_STORAGE.md), then [TypeGen and TypeT5 instructions](replication/OTHER_MODELS.md). Use fresh run IDs. These execute new preprocessing and TypeCare refinement using the authors' supplied baseline predictions and pretrained similarity models; they do not retrain models or regenerate those original baseline predictions.
+
+Our completed runs use 100 paired ManyTypes4Py type targets for Tiger/TypeGen, and 100 BetterTypes4Py functions containing 217 labeled types for TypeT5. All six metrics come from original evaluator methods, with inherited implementation findings retained and disclosed. See the linked reports for the approved TypeT5 data adjustments and differences from supplied outputs.
+
+**Scope:** verifying frozen outputs reproduces our exact reported numbers; running the pipeline again is the separate computational reproduction. A fresh run may differ, and we do not guarantee exact equality with the paper's full-dataset results. For grading, use the submitted branch/commit and retain the verification output alongside the reports.
+
 ## Purpose & Artifact Badges
 
 Source Code: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18263563.svg)](https://doi.org/10.5281/zenodo.18263563) 
