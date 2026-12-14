@@ -1,0 +1,4 @@
+model,file,sha256,bytes,records,labeled_types
+Tiger,tiger.json.gz,f037e104069cf5d085dc705592de922e91b7695144b340ddc1d66a41a6b5b1e2,16345,100,100
+TypeGen,typegen.json.gz,f37ac85e6a3e0b5fb80b7cd875530a27cb4b93a65b3c33d67251c87b0c8307d1,12033,100,100
+TypeT5,typet5.json.gz,69af9ae7df9b767f73a82ab52499b11160e9cdb9217c66f15a45d99d9596e7c0,16033,100,217
