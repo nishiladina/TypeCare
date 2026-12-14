@@ -2,7 +2,8 @@
 
 Export reads only this laptop's trusted local experiment pickles. Verification
 reads portable gzip JSON, reconstructs stored state without recalculating flags,
-and calls the unchanged original evaluator with the real TypeT5 normalizer.
+and calls the original evaluator with the real TypeT5 normalizer. The integrated
+Type4Py zero-baseline guards are checked against the original source pin.
 """
 
 import argparse
@@ -42,6 +43,27 @@ def evaluator_sources():
     from typet5.type_check import parse_type_str
     return {"evaluation/eval.py": source_sha(ROOT / "evaluation/eval.py"),
             "typet5.type_check": source_sha(inspect.getfile(parse_type_str))}
+
+
+
+def check_evaluator_sources(expected, actual):
+    """Permit only main's two zero-baseline guards; retain all other source pins.
+
+    Removing these exact guards must reconstruct the snapshot's original file
+    byte-for-byte after LF normalization. Snapshot tables must still match.
+    """
+    if actual == expected:
+        return False
+    if set(actual) != set(expected) or any(
+            actual[key] != expected[key] for key in expected if key != "evaluation/eval.py"):
+        raise ValueError("Original evaluator or real TypeT5 normalizer source differs from the frozen snapshot")
+    source = (ROOT / "evaluation/eval.py").read_bytes().replace(b"\r\n", b"\n")
+    # The first guard was already in the original Exact printer; retain it.
+    # Only the last two guards (the Base methods) were added on main.
+    guard = b' if before_top_k_percent[i] != 0 else "inf"'
+    if source.count(guard) != 3 or sha(b"".join(source.rsplit(guard, 2))) != expected["evaluation/eval.py"]:
+        raise ValueError("Evaluator changes exceed the validated zero-baseline guards")
+    return True
 
 
 def validate_state(payload):
@@ -167,8 +189,9 @@ def verify_bundle(folder):
     sources = evaluator_sources()
     all_rows = []
     for payload in payloads:
-        if payload["evaluator_sources_lf_sha256"] != sources:
-            raise ValueError("Original evaluator or real TypeT5 normalizer source differs from the frozen snapshot")
+        compatible_guards = check_evaluator_sources(payload["evaluator_sources_lf_sha256"], sources)
+        if compatible_guards:
+            print(f"SOURCE {payload['model']}: validated main's two zero-baseline guards; original provenance retained")
         manifest = ROOT / "replication/manifests" / payload["selection"] / "targets.csv"
         if source_sha(manifest) != payload["manifest_lf_sha256"]:
             raise ValueError("Frozen selection manifest differs")

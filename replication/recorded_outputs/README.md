@@ -8,7 +8,7 @@ These three gzip-compressed JSON snapshots were exported from the completed loca
 | `typegen.json.gz` | `typegen-100-run-001` | 100 | 100 |
 | `typet5.json.gz` | `typet5-100-run-001` | 100 functions | 217 |
 
-Run `python -B replication/recorded_results.py verify` in the documented Docker environment to recalculate all six before/after metrics and relative gains using the original evaluator and real normalizer. See `../README.md` for full build and offline verification commands.
+Run `python -B replication/recorded_results.py verify` in the documented Docker environment to recalculate all six before/after metrics and relative gains using the original evaluator and real normalizer. In the combined checkout, the verifier also permits exactly the two Type4Py zero-baseline guards only when removing them reconstructs the original pinned evaluator source. See `../README.md` for full build and offline verification commands.
 
 The snapshots retain prediction strings, ranked candidate indices, correctness flags, reference labels and audit findings. They are data-only; the verification route does not load pickles. It reconstructs stored result state without invoking the original constructor's correctness-flag recalculation, preserving the exact recorded implementation behavior. Known inconsistencies are not repaired or concealed.
 

@@ -1,8 +1,8 @@
 # TypeGen and TypeT5 subset replication
 
-Use the frozen manifests already in `replication/manifests/`. Obtain the committed/pushed replication branch before using these instructions on another machine; local changes are not available through GitHub until pushed. Follow `DOCKER_STORAGE.md` first to create the `typecare-replication` image, checkout mount, persistent volume and `typecare-storage` container. These instructions reuse those dependencies and the prepared Tiger 100-target benchmark. Run commands from PowerShell in the checkout.
+Use the frozen manifests already in `replication/manifests/`. Obtain the shared replication branch (or main after PR #2 is merged) before using these instructions on another machine. Follow `DOCKER_STORAGE.md` first to create the `typecare-replication` image, checkout mount, persistent volume and `typecare-storage` container. These instructions reuse those dependencies and the prepared Tiger 100-target benchmark. Run commands from PowerShell in the checkout.
 
-The researchers' algorithm, preprocessor and evaluator source files remain unchanged. New wrappers route private paths, validate inputs, record known implementation discrepancies and call original methods. Experiments use one worker and a new run ID each time. Never change branches or edit the checkout while its experiment is running.
+The recorded experiments used unchanged researchers' algorithm, preprocessor and evaluator files. The integrated checkout retains Type4Py additions and two evaluator zero-baseline guards; see `INTEGRATION.md` for compatibility checks. New wrappers route private paths, validate inputs, record known implementation discrepancies and call original methods. Experiments use one worker and a new run ID each time. Never change branches or edit the checkout while its experiment is running.
 
 ## Reference inputs
 

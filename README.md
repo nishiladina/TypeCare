@@ -4,8 +4,10 @@ This repository provides the replication package for the ICSE 2026 paper: **"Typ
 
 ## CS520 team reproduction: start here
 
-Our course-project branch adds fixed-subset replication experiments while preserving the researchers' algorithm and evaluator source files. The original artifact documentation continues below.
+Our course project adds fixed-subset replication experiments alongside the Type4Py extension. The recorded experiments used the original researchers' implementation; integration retains Type4Py's shared-file additions. The only evaluator changes are two zero-baseline guards, checked explicitly by the recorded-table verifier. The original artifact documentation continues below.
 
+- **Type4Py extension:** [extension setup, workflow and recorded results](extension/README.md). Its results are separate from the original-model subset replication below.
+- **Integration validation:** [combined-code checks and remaining scope](replication/INTEGRATION.md).
 - **Results:** [our combined six-metric table, sample sizes and limitations](replication/RESULTS.md).
 - **Verify the exact reported tables:** [saved-output verification instructions](replication/README.md#verify-the-exact-reported-tables). The repository includes small frozen prediction-state snapshots; the original evaluator recalculates and checks every table entry. No benchmark datasets, similarity-model weights, GPU or experiment rerun are needed for this verification after the Docker image is built.
 - **Rerun the experiments:** [Docker/data setup and Tiger instructions](replication/DOCKER_STORAGE.md), then [TypeGen and TypeT5 instructions](replication/OTHER_MODELS.md). Use fresh run IDs. These execute new preprocessing and TypeCare refinement using the authors' supplied baseline predictions and pretrained similarity models; they do not retrain models or regenerate those original baseline predictions.

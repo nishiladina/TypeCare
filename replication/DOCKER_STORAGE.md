@@ -21,7 +21,7 @@ TypeGen and TypeT5 setup/run instructions now live in `OTHER_MODELS.md`; all thr
 
 ## Recreate on a teammate's machine
 
-First obtain the shared `replication` branch, scripts and frozen manifest. These local changes must be committed and pushed before teammates can get them through GitHub. Run the commands below from the root of each teammate's own checkout, using Docker Desktop in Linux-container mode. Each teammate gets their own local volume; GitHub does not distribute its dataset contents. The recipes use Linux/amd64 and the authors' base Dockerfile; the added Dockerfile pins the missing dependencies and the TypeT5 parser revision without editing the authors' files.
+First obtain the shared `replication` branch (or main after PR #2 is merged), scripts and frozen manifests. These scripts and recorded results are already committed and pushed. Run the commands below from the root of each teammate's own checkout, using Docker Desktop in Linux-container mode. Each teammate gets their own local volume; GitHub does not distribute its dataset contents. The recipes use Linux/amd64 and the authors' base Dockerfile; the added Dockerfile pins the missing dependencies and the TypeT5 parser revision without editing the authors' files.
 
 For a fresh machine/checkout, build the base image and replication image, then create the volume and idle helper. Nicholas already has a configured `typecare-storage` container and should not recreate it.
 
@@ -38,10 +38,10 @@ Obtain the original reference inputs on the fresh checkout. The following archiv
 ```powershell
 docker exec -w /home/TypeCare typecare-storage wget -nc https://github.com/kupl/TypeCare/releases/download/v1.0.2/pre_computed.tar.zst
 docker exec -w /home/TypeCare typecare-storage tar --keep-old-files -xf pre_computed.tar.zst prediction/Tiger/transformed_result.json prediction/typesim_model/many_random_forest_model.pkl prediction/typesim_model/many_ret_random_forest_model.pkl
-python -B replication/download_verified_manytypes.py
+docker exec -w /home/TypeCare typecare-storage python -B replication/download_verified_manytypes.py
 ```
 
-The last command uses Python on the host to download the source archive and verify the pinned publisher checksum. If `ManyTypes4Py.verified.tar.zst` already exists and has been verified, skip that download. It refuses overwrite; use its documented `--resume` only for its own interrupted partial download.
+The last command uses Python and zstd inside the Linux container to download the source archive and verify the pinned publisher checksum. If `ManyTypes4Py.verified.tar.zst` already exists and has been verified, skip that download. It refuses overwrite; use its documented `--resume` only for its own interrupted partial download.
 
 Extract the 92 selected projects directly into Linux storage (no experiment):
 
