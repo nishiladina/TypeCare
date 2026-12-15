@@ -10,7 +10,10 @@ import random
 import subprocess
 import tokenize
 
-from download_crossdomaintypes4py import SPECS, read_spec
+if __package__:
+    from .download_crossdomaintypes4py import SPECS, read_spec
+else:
+    from download_crossdomaintypes4py import SPECS, read_spec
 
 
 ROOT = Path(__file__).resolve().parents[2]

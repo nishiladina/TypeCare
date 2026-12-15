@@ -102,7 +102,9 @@ def parse_args():
     tiger.add_argument("--upstream", type=Path, required=True, help="TIGER source checkout")
     tiger.add_argument("--generation-checkpoint", type=Path, required=True)
     tiger.add_argument("--similarity-checkpoint", type=Path, required=True)
+    tiger.add_argument("--base-model", help="Local or Hub CodeT5 model used to initialize TIGER")
     tiger.add_argument("--device", default="auto")
+    tiger.add_argument("--target-progress", action="store_true", help="Print one JSON event per finished function")
     typegen = models.add_parser("typegen", help="Run TypeGen prompts through the OpenAI API")
     typegen.add_argument("--upstream", type=Path, required=True, help="TypeGen source checkout")
     typegen.add_argument("--training-dir", type=Path, required=True)
@@ -114,10 +116,11 @@ def parse_args():
 
 
 def run_settings(args):
-    controls = {"batch_size", "resume", "retry_failed", "output", "targets"}
+    controls = {"batch_size", "resume", "retry_failed", "output", "targets", "target_progress"}
     return {
         key: str(value.resolve()) if isinstance(value, Path) else value
-        for key, value in vars(args).items() if key not in controls
+        for key, value in vars(args).items()
+        if key not in controls and (key != "base_model" or value is not None)
     }
 
 

@@ -1,6 +1,8 @@
 import argparse
 import ast
 from collections import Counter
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import subprocess
@@ -13,7 +15,7 @@ import extract_targets
 from evaluate import CrossDomainScores, baseline_scores
 from extract_targets import RETURN, collect_file, write_json
 from generate_candidates import lock_run, run, validate_rows
-from infer_slots import MASK, project_files, rank_typegen, tiger_input
+from infer_slots import MASK, print_tiger_progress, project_files, rank_typegen, tiger_input
 from infer_typet5 import generation_options, select_slots
 
 
@@ -60,6 +62,20 @@ class CrossDomainInputsTest(unittest.TestCase):
             validate_rows([["int", "unknown"]], 2, {1})
         with self.assertRaises(ValueError):
             validate_rows(rows, 2, {1}, required=10)
+
+    def test_tiger_progress_reports_failed_slots_for_one_function(self):
+        target = {"id": "web/o/r:f.py:f", "project": "web/o/r", "file": "f.py",
+                  "target": "f", "line": 1, "labels": {"x": "int", RETURN: "str"}}
+        stdout = StringIO()
+        with redirect_stdout(stdout):
+            print_tiger_progress(target, {"x": [["int"]], RETURN: [["unknown"]]})
+        line, = stdout.getvalue().splitlines()
+        prefix, _, payload = line.partition(" ")
+        self.assertEqual(prefix, "TIGER_TARGET")
+        event = json.loads(payload)
+        self.assertEqual(event["id"], target["id"])
+        self.assertEqual(event["slots"], 2)
+        self.assertEqual(list(event["failures"]), [RETURN])
 
     def test_typet5_generation_defaults_are_valid_for_transformers(self):
         args = SimpleNamespace(

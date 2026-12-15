@@ -94,7 +94,10 @@ comparison. For a fresh smoke test, the commands under **Freeze the evaluation
 targets** create a small manifest. Run TIGER in a separate Python environment
 and use the two pretrained checkpoints from the `models.zip` release asset.
 The first start also fetches `Salesforce/codet5-base` from Hugging Face unless
-it is already cached.
+it is already cached. For an offline run, pass `--base-model` with a local
+CodeT5 directory containing the configuration, tokenizer and model weights.
+The generation and similarity checkpoints are then loaded for their respective
+stages.
 
 In Linux or WSL, from the TypeCare root:
 

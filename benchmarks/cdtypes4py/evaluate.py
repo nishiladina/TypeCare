@@ -4,7 +4,10 @@ import argparse
 from pathlib import Path
 import sys
 
-from extract_targets import RETURN, ROOT, SPECS, load_json, manifest_hash
+if __package__:
+    from .extract_targets import RETURN, ROOT, SPECS, load_json, manifest_hash
+else:
+    from extract_targets import RETURN, ROOT, SPECS, load_json, manifest_hash
 
 
 RANKS = range(1, 6)
@@ -43,7 +46,7 @@ def ranking_matches(vectors, expected, parse_type_str):
         for typ in vector:
             try:
                 normalized.append(parse_type_str(typ).normalized())
-            except SyntaxError:
+            except (SyntaxError, TypeError, ValueError):
                 normalized.append(None)
         candidates.append(normalized)
     for match, key in MATCH_KEYS.items():
@@ -97,6 +100,69 @@ class CrossDomainScores:
 
     def return_base_top_k(self):
         return self.metrics["Base"]["Signature"]
+
+
+class CrossDomainTigerScores:
+    def __init__(self, rows, parse_type_str):
+        scorable = []
+        categories = {"Elem": [], "Param": [], "User": []}
+        for row in rows:
+            if len(row["params"]) != 1 or len(row["expects"]) != 1:
+                raise ValueError(f"Expected a single TIGER annotation slot for {row['target']}")
+            try:
+                parse_type_str(row["expects"][0]).normalized()
+            except (SyntaxError, TypeError, ValueError):
+                continue
+            scorable.append(row)
+            category = "User"
+            if row["cat"] == "builtins":
+                category = "Param" if row["generic"] else "Elem"
+            categories[category].append(row)
+
+        self.scored_slots = len(scorable)
+        self.scores = CrossDomainScores(scorable, parse_type_str)
+        self.categories = {
+            category: CrossDomainScores(items, parse_type_str).metrics["Exact"]["Total"]
+            for category, items in categories.items()
+        }
+
+    def return_top_k(self):
+        return self.scores.metrics["Exact"]["Total"]
+
+    def return_base_top_k(self):
+        return self.scores.metrics["Base"]["Total"]
+
+    def return_arg_ret_top_k(self):
+        return self.scores.return_arg_ret_top_k()
+
+    def return_categorized_top_k(self):
+        return self.categories
+
+
+def print_tiger_typecare_tables(results, parse_type_str):
+    from evaluation.print_table import PrintTable
+
+    report = load_json(results / "run_report.json")
+    if report["status"] != "complete":
+        raise ValueError(f"Run has status {report['status']!r}")
+
+    for domain in SPECS:
+        rows = load_json(results / domain / "ranked_predictions.json")
+        metrics = report["domains"][domain]
+        if not rows or len(rows) != metrics["slots_reranked"]:
+            raise ValueError(f"Ranked predictions do not cover the reported targets for {domain}")
+        scores = CrossDomainTigerScores(rows, parse_type_str)
+        if scores.scored_slots != metrics["slots_scored"]:
+            raise ValueError(f"Scorable annotation count differs from the run report for {domain}")
+
+        table = PrintTable(None, None, scores)
+        print(f"\nCrossDomainTypes4Py ({domain}, {scores.scored_slots:,}/{len(rows):,} scored slots)")
+        print("\n=== Main Table ===")
+        table.print_main_table()
+        print("\n=== Param and Return Type Table ===")
+        table.print_param_return_table()
+        print("\n=== Categorized Table ===")
+        table.print_categorized_table()
 
 
 def baseline_scores(rows, targets, projects, model, parse_type_str):
