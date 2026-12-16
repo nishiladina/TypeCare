@@ -18,7 +18,7 @@ cd TypeCare
 | --- | --- | --- |
 | Tiger, TypeGen, and TypeT5 on fixed subsets of the original datasets | [Reported tables](replication/RESULTS.md) and [exact table verification](replication/README.md#verify-the-exact-reported-tables) | [Reproduction instructions](replication/README.md#rerun-the-computational-experiment) |
 | Type4Py on ManyTypes4Py | [Recorded results and table commands](extension/README.md#view-the-recorded-results) | [Type4Py setup and workflow](extension/README.md#rerun-the-workflow) |
-| CrossDomainTypes4Py on web and scientific Python projects | [Recorded TIGER + TypeCare results](benchmarks/cdtypes4py/README.md#verify-the-recorded-tiger--typecare-results) | [CrossDomain smoke test](benchmarks/cdtypes4py/README.md#smoke-test-the-pipeline) |
+| CrossDomainTypes4Py on web and scientific Python projects | [Recorded TIGER + TypeCare results](benchmarks/cdtypes4py/README.md#verify-the-recorded-tiger--typecare-results) | [Reproduce RQ3 with TIGER](benchmarks/cdtypes4py/rq3/README.md) |
 
 To start with a reproducibility check, follow **exact table verification** in the
 first row. It recalculates the original-model subset tables from the included
