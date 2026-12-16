@@ -5,6 +5,11 @@ repositories. It uses one frozen selection for paired comparisons, measures
 Exact and Base Top-1, Top-3, and Top-5 accuracy, and can apply TypeCare to
 baseline candidates.
 
+For RQ3 and Table 3, follow [the TIGER reproduction guide](rq3/README.md) to
+regenerate predictions and re-rank the same 500-repository-per-domain cohort.
+It includes the scripts and commands for the recorded coverage top-up and
+TypeCare run. The TypeT5 example below is a separate pipeline smoke test.
+
 ## Verify the recorded TIGER + TypeCare results
 
 The [recorded snapshot](recorded_outputs/tiger-typecare-coverage-500.tar.gz)
@@ -39,7 +44,7 @@ steps require Python 3.10+, Git, and access to GitHub. The unit tests use local
 fixtures and require no network or model weights.
 
 ```sh
-python -B -m unittest discover -s benchmarks/cdtypes4py -p test_pipeline.py
+python -B -m unittest discover -s benchmarks/cdtypes4py -p 'test_*.py'
 ```
 
 Use a fresh directory for the live pilot. The following path tests source

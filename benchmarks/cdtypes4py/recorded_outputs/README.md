@@ -2,7 +2,9 @@
 
 [`tiger-typecare-coverage-500.tar.gz`](tiger-typecare-coverage-500.tar.gz)
 contains the exact input and saved rankings used to recalculate the tables.
-Follow [the verification commands](../README.md#verify-the-recorded-tiger--typecare-results).
+Follow [the verification commands](../README.md#verify-the-recorded-tiger--typecare-results)
+to replay Table 3, or [the RQ3 reproduction guide](../rq3/README.md) to
+regenerate TIGER and TypeCare outputs for the same frozen cohort.
 
 - `input.json` pairs the pinned repository commits and annotation targets with
   the baseline candidates and the TIGER run that supplied them. Its SHA-256
