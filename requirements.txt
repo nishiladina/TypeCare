@@ -51,4 +51,5 @@ zstandard==0.23.0
 GitPython
 dateparser
 datasets
+pyarrow==25.0.1
 scikit-learn==1.6.1

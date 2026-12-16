@@ -1682,9 +1682,23 @@ if __name__ == "__main__":
     argument_parser = ArgumentParser()
     argument_parser.add_argument("--tool", "-t", type=str, default="")
     argument_parser.add_argument("--all", "-a", action="store_true", help="Run all analysis tools")
-    argument_parser.add_argument("--evaluate", "-e", action="store_true", help="Evaluate the analysis results")
+    evaluations = argument_parser.add_mutually_exclusive_group()
+    evaluations.add_argument("--evaluate", "-e", action="store_true", help="Evaluate the analysis results")
+    evaluations.add_argument(
+        "--evaluatecd", type=Path, metavar="RESULTS",
+        help="Evaluate CrossDomain TIGER + TypeCare rankings from this results directory",
+    )
 
     args = argument_parser.parse_args()
+
+    if args.evaluatecd is not None:
+        from benchmarks.cdtypes4py.evaluate import print_tiger_typecare_tables
+
+        try:
+            print_tiger_typecare_tables(args.evaluatecd, parse_type_str)
+        except (OSError, KeyError, ValueError, TypeError) as error:
+            argument_parser.error(f"{args.evaluatecd}: {error}")
+        exit(0)
 
     if args.evaluate:
         if args.tool == "type4py":

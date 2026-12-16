@@ -1,19 +1,21 @@
 # Replication work
 
-This directory contains the original-model replication work. The `replication` branch starts from `main` at commit `22199f804566cacd346e7289334bd7f211a3e1e4`. The project still uses manageable original-dataset subsets, as agreed following the TA meeting. See `../docs/PROJECT_PLAN.md` for the full project scope.
-
-Current results: Tiger and TypeGen completed on the same 100 individual type targets; TypeT5 completed on 100 whole functions containing 217 labeled types. All use original evaluator methods with audit findings retained. See `RESULTS.md` for the combined six-metric table, same-target reference comparisons and limitations. See `OTHER_MODELS.md` for TypeGen/TypeT5 setup and repeat-run instructions. The recorded runs did not edit the researchers' algorithm/evaluator files. The integrated checkout also includes Type4Py additions from main; see `INTEGRATION.md` for the checked shared-file changes.
+This directory reproduces the TypeCare workflow on fixed subsets of the
+original benchmark datasets. Tiger and TypeGen share 100 annotation targets.
+TypeT5 uses 100 functions containing 217 labeled annotations. See
+[results and limitations](RESULTS.md), [model setup](OTHER_MODELS.md), and
+[integration validation](INTEGRATION.md).
 
 ## Verify the exact reported tables
 
 This route evaluates our **recorded outputs**, not a fresh experiment. It proves that the supplied prediction states reproduce our reported CSV table values under the original evaluator. It does not prove that the predictions are scientifically correct, resolve the audit findings, or establish exact agreement with the paper. The snapshots deliberately retain the original saved prediction strings and correctness flags, including the documented inconsistencies.
 
-Use the submitted `replication` branch/commit. The small portable snapshots are in `recorded_outputs/*.json.gz`, with `checksums.csv`. They contain the complete before/after candidate states needed for the six metrics, recorded references, frozen target IDs, expected CSV entries, audit findings and hashes of their source run files. They are plain JSON compressed with gzip; verification does not unpickle files, train models, generate predictions, run Pyright on projects or run TypeCare refinement. The real original type normalizer is used; there is no approximate parser.
+The small portable snapshots are in `recorded_outputs/*.json.gz`, with `checksums.csv`. They contain the complete before/after candidate states needed for the six metrics, recorded references, frozen target IDs, expected CSV entries, audit findings and hashes of their source run files. They are plain JSON compressed with gzip; verification does not unpickle files, train models, generate predictions, run Pyright on projects or run TypeCare refinement. The real original type normalizer is used; there is no approximate parser.
 
 From a **fresh clone**, with Docker available in Linux-container mode, build the environment before downloading any benchmark archives. Image construction needs internet and disk space for the authors' base environment. If the base image already exists, only rebuild the second image to pick up the pinned tokenizer-cache setup:
 
 ```powershell
-git clone --branch replication https://github.com/nishiladina/TypeCare.git
+git clone https://github.com/nishiladina/TypeCare.git
 cd TypeCare
 docker build --platform=linux/amd64 -t typecare .
 docker build -f replication/Dockerfile -t typecare-replication replication
