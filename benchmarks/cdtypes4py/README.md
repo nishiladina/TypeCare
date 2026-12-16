@@ -1,18 +1,73 @@
-# CrossDomainTypes4Py baseline predictions
+# CrossDomainTypes4Py benchmark
 
-Run these commands from the TypeCare root on the `cdtypes-dataset` branch. The
-extractor needs Python 3.10+ and Git. Use Linux or WSL and the upstream project's
-Python environment for each model. The model runners load only the dependencies
-for the requested baseline.
+This benchmark runs Python type inference on pinned web and scientific
+repositories. It uses one frozen selection for paired comparisons, measures
+Exact and Base Top-1, Top-3, and Top-5 accuracy, and can apply TypeCare to
+baseline candidates.
 
-## Freeze the evaluation targets
+## Verify the recorded TIGER + TypeCare results
 
-The download and selection commands below are a smoke test.
+The [recorded snapshot](recorded_outputs/tiger-typecare-coverage-500.tar.gz)
+contains the frozen input (`input.json`), the run report, ranked predictions,
+and metrics for both domains. The input records repository commits, annotation
+targets, reference types, and TIGER candidates. See the
+[snapshot notes](recorded_outputs/README.md) for the sampling scope and checksum.
+
+From the TypeCare root, build and enter the TypeCare environment in
+[the repository setup](../../README.md#installation-and-setup), or use the
+[tokenizer-cached replication image](../../replication/README.md#verify-the-exact-reported-tables).
+Run these commands with the checkout available inside that environment. This
+recalculates the tables from saved rankings. It needs the TypeT5 normalizer and
+its tokenizer, with no GPU, source dataset downloads, or model inference.
 
 ```sh
-python benchmarks/cdtypes4py/download_crossdomaintypes4py.py --domain all --limit 5 --workers 2 --output-dir data/cdtypes/sources
-python benchmarks/cdtypes4py/extract_targets.py --dataset data/cdtypes/sources --functions-per-domain 2 --seed 520 --output data/cdtypes/pilot-targets.json
+mkdir -p data/cdtypes/recorded-tiger
+tar -xzf benchmarks/cdtypes4py/recorded_outputs/tiger-typecare-coverage-500.tar.gz -C data/cdtypes/recorded-tiger
+python -m analysis.run --evaluatecd data/cdtypes/recorded-tiger
 ```
+
+The evaluator checks the Exact and Base hit counts against the run report
+and prints one set of tables per domain. Expect 1,218 scored slots
+out of 1,219 ranked slots for web and 1,192 out of 1,192 for scientific.
+Exact Top-1 goes from 59.7% to 70.4% on web and from 56.1% to 67.3% on
+scientific.
+
+## Smoke test the pipeline
+
+Run from the TypeCare root on Linux or WSL. The download and target selection
+steps require Python 3.10+, Git, and access to GitHub. The unit tests use local
+fixtures and require no network or model weights.
+
+```sh
+python -B -m unittest discover -s benchmarks/cdtypes4py -p test_pipeline.py
+```
+
+Use a fresh directory for the live pilot. The following path tests source
+acquisition, selection, CPU TypeT5 inference, TypeCare re-ranking, and table
+generation on two functions per domain.
+
+1. Download pinned sources and freeze the selection.
+
+   ```sh
+   python benchmarks/cdtypes4py/download_crossdomaintypes4py.py --domain all --limit 5 --workers 2 --output-dir data/cdtypes/sources
+   python benchmarks/cdtypes4py/extract_targets.py --dataset data/cdtypes/sources --functions-per-domain 2 --seed 520 --output data/cdtypes/pilot-targets.json
+   ```
+
+   The downloader writes `download_report.json` per domain and exits nonzero
+   if any checkout fails. During validation, `1999AZZAR/freqtrade` was
+   inaccessible and the other nine checkouts were enough to freeze the pilot.
+   Continue with extraction if each domain has usable checkouts. If extraction
+   reports too few eligible functions, increase `--limit` and retry before
+   freezing the selection.
+
+2. [Run TypeT5 in CPU target-file mode](#typet5), using the command that writes
+   `data/cdtypes/pilot-typet5-target-file`. Check its `run_report.json` for
+   `"status": "complete"` and matching expected and exported record counts.
+3. [Apply TypeCare to the smoke test](#apply-typecare-to-the-typet5-smoke-test)
+   and run the evaluator shown there. Expect a main table for each domain and
+   two ranked functions per domain.
+
+## Freeze evaluation targets
 
 The extractor reads each download report, verifies commit hashes against the
 Zenodo manifests and selects functions uniformly within each domain from the
@@ -90,8 +145,7 @@ cannot be combined into a verified joint ranking by this adapter.
 ### TIGER
 
 Reuse the exact source directory and frozen manifest from TypeT5 for a paired
-comparison. For a fresh smoke test, the commands under **Freeze the evaluation
-targets** create a small manifest. Run TIGER in a separate Python environment
+comparison. For a fresh smoke test, the commands under [Smoke test the pipeline](#smoke-test-the-pipeline) create a small manifest. Run TIGER in a separate Python environment
 and use the two pretrained checkpoints from the `models.zip` release asset.
 The first start also fetches `Salesforce/codet5-base` from Hugging Face unless
 it is already cached. For an offline run, pass `--base-model` with a local

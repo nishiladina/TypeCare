@@ -1685,9 +1685,8 @@ if __name__ == "__main__":
     evaluations = argument_parser.add_mutually_exclusive_group()
     evaluations.add_argument("--evaluate", "-e", action="store_true", help="Evaluate the analysis results")
     evaluations.add_argument(
-        "--evaluatecd", nargs="?", type=Path,
-        const=Path(__file__).resolve().parents[1] / "data/cdtypes/runs/typecare-tiger-coverage-500",
-        metavar="RESULTS", help="Evaluate the CrossDomain TIGER + TypeCare results",
+        "--evaluatecd", type=Path, metavar="RESULTS",
+        help="Evaluate CrossDomain TIGER + TypeCare rankings from this results directory",
     )
 
     args = argument_parser.parse_args()

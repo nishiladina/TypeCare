@@ -2,19 +2,32 @@
 
 This repository provides the replication package for the ICSE 2026 paper: **"TypeCare: Boosting Python Type Inference Models via Context-Aware Re-Ranking and Augmentation"**([pre-print](https://prl.korea.ac.kr/papers/icse26typecare.pdf))
 
-## CS520 team reproduction: start here
+## Start here
 
-Our course project adds fixed-subset replication experiments alongside the Type4Py extension. The recorded experiments used the original researchers' implementation; integration retains Type4Py's shared-file additions. The only evaluator changes are two zero-baseline guards, checked explicitly by the recorded-table verifier. The original artifact documentation continues below.
+TypeCare re-ranks and augments Python type predictions using context from the
+target program. This fork contains the original ICSE 2026 artifact and the CS520
+team's experiments with original-model subsets, Type4Py, and the
+CrossDomainTypes4Py benchmark.
 
-- **Type4Py extension:** [extension setup, workflow and recorded results](extension/README.md). Its results are separate from the original-model subset replication below.
-- **Integration validation:** [combined-code checks and remaining scope](replication/INTEGRATION.md).
-- **Results:** [our combined six-metric table, sample sizes and limitations](replication/RESULTS.md).
-- **Verify the exact reported tables:** [saved-output verification instructions](replication/README.md#verify-the-exact-reported-tables). The repository includes small frozen prediction-state snapshots; the original evaluator recalculates and checks every table entry. No benchmark datasets, similarity-model weights, GPU or experiment rerun are needed for this verification after the Docker image is built.
-- **Rerun the experiments:** [Docker/data setup and Tiger instructions](replication/DOCKER_STORAGE.md), then [TypeGen and TypeT5 instructions](replication/OTHER_MODELS.md). Use fresh run IDs. These execute new preprocessing and TypeCare refinement using the authors' supplied baseline predictions and pretrained similarity models; they do not retrain models or regenerate those original baseline predictions.
+```sh
+git clone https://github.com/nishiladina/TypeCare.git
+cd TypeCare
+```
 
-Our completed runs use 100 paired ManyTypes4Py type targets for Tiger/TypeGen, and 100 BetterTypes4Py functions containing 217 labeled types for TypeT5. All six metrics come from original evaluator methods, with inherited implementation findings retained and disclosed. See the linked reports for the approved TypeT5 data adjustments and differences from supplied outputs.
+| Project work | Check the saved results | Run the workflow |
+| --- | --- | --- |
+| Tiger, TypeGen, and TypeT5 on fixed subsets of the original datasets | [Reported tables](replication/RESULTS.md) and [exact table verification](replication/README.md#verify-the-exact-reported-tables) | [Reproduction instructions](replication/README.md#rerun-the-computational-experiment) |
+| Type4Py on ManyTypes4Py | [Recorded results and table commands](extension/README.md#view-the-recorded-results) | [Type4Py setup and workflow](extension/README.md#rerun-the-workflow) |
+| CrossDomainTypes4Py on web and scientific Python projects | [Recorded TIGER + TypeCare results](benchmarks/cdtypes4py/README.md#verify-the-recorded-tiger--typecare-results) | [CrossDomain smoke test](benchmarks/cdtypes4py/README.md#smoke-test-the-pipeline) |
 
-**Scope:** verifying frozen outputs reproduces our exact reported numbers; running the pipeline again is the separate computational reproduction. A fresh run may differ, and we do not guarantee exact equality with the paper's full-dataset results. For grading, use the submitted branch/commit and retain the verification output alongside the reports.
+To start with a reproducibility check, follow **exact table verification** in the
+first row. It recalculates the original-model subset tables from the included
+snapshots after the Docker image is built. It needs no benchmark downloads or
+GPU. The [integration notes](replication/INTEGRATION.md) describe how the
+replication and Type4Py code were combined.
+
+For the original artifact, try [Kick the Tire](#kick-the-tire-small-example)
+or follow the paper's [reproduction guide](#reproduction-guide).
 
 ## Purpose & Artifact Badges
 
@@ -77,7 +90,7 @@ Currently, there is a known issue where pyright causes errors when building Dock
 
 We recommend using the provided Docker image for a consistent evaluation environment.
 ```bash
-git clone https://github.com/kupl/TypeCare.git
+git clone https://github.com/nishiladina/TypeCare.git
 cd TypeCare
 
 # Build the Docker image

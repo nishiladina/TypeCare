@@ -140,7 +140,7 @@ class CrossDomainTigerScores:
 
 
 def print_tiger_typecare_tables(results, parse_type_str):
-    from evaluation.print_table import PrintTable
+    from evaluation.print_table import PrintTable, extract_top_k
 
     report = load_json(results / "run_report.json")
     if report["status"] != "complete":
@@ -154,6 +154,12 @@ def print_tiger_typecare_tables(results, parse_type_str):
         scores = CrossDomainTigerScores(rows, parse_type_str)
         if scores.scored_slots != metrics["slots_scored"]:
             raise ValueError(f"Scorable annotation count differs from the run report for {domain}")
+        stats = scores.return_arg_ret_top_k()
+        for name in MATCH_KEYS:
+            before, _, after, *_ = stats[name]["Total"]
+            actual = {"before": extract_top_k(before), "after": extract_top_k(after)}
+            if actual != metrics["correct_counts"][name.lower()]:
+                raise ValueError(f"{domain} {name} hit counts differ from the run report")
 
         table = PrintTable(None, None, scores)
         print(f"\nCrossDomainTypes4Py ({domain}, {scores.scored_slots:,}/{len(rows):,} scored slots)")

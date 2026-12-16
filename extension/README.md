@@ -1,4 +1,49 @@
-# Log 
+# Type4Py extension
+
+This extension applies TypeCare to pretrained Type4Py predictions on 2,687
+ManyTypes4Py annotation targets. The checkout includes both the baseline
+candidate file and the saved TypeCare results.
+
+## View the recorded results
+
+Run from the TypeCare root in the [TypeCare environment](../README.md#installation-and-setup).
+
+```sh
+python -m analysis.run --evaluate --tool type4py
+```
+
+The command reads `output/type4py_result.pkl` and prints the Exact, Base,
+categorized, and parameter-versus-return tables without regenerating predictions.
+
+## Rerun the workflow
+
+Use a separate checkout for a fresh run. The re-ranker writes
+`output/type4py_result.pkl` and the baseline generator's default output is
+`prediction/Type4Py/transformed_result.json`.
+
+1. Obtain ManyTypes4Py and extract the original pre-computed outputs with the
+   [artifact instructions](../README.md#pre-computed-outputs). The TypeCare run
+   uses the sources under `ManyTypes4Py/repos` and the extracted TypeCare
+   similarity models. Install Pyright in the TypeCare environment.
+2. To regenerate the baseline, use a Python environment with Type4Py,
+   libsa4py, and its inference dependencies. Run the following from the root
+   with the supplied Tiger predictions as the target list. Use the included
+   Type4Py candidate file to start directly at pre-analysis.
+
+   ```sh
+   python extension/download_type4py_weights.py --output_dir data/type4py-model
+   python extension/generate_type4py_predictions.py --model_dir data/type4py-model --benchmark_dir ManyTypes4Py/repos --target_file prediction/Tiger/transformed_result.json --output_file prediction/Type4Py/transformed_result.json --device cpu --no_resume
+   ```
+
+3. Generate Pyright diagnostics, apply TypeCare, and print the new tables.
+
+   ```sh
+   python -m pre_analysis.run --tool type4py
+   python -m analysis.run --tool type4py
+   python -m analysis.run --evaluate --tool type4py
+   ```
+
+## Experiment log
 
 ### 11/16
 - set up `type4py-extension` branch
